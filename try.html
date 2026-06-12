@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeframe Selector Wireflow</title>
+    <style>
+        /* Base Reset & Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 40px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Container & Mock Dashboard Layout */
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: #111827;
+        }
+
+        /* Filter Control Zone */
+        .filter-zone {
+            position: relative;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .filter-btn {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            border-color: #9ca3af;
+            background-color: #f9fafb;
+        }
+
+        /* Azure-Style Dropdown Menu */
+        .dropdown-menu {
+            display: none; /* Controlled by JS */
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 4px;
+            width: 320px;
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            z-index: 10;
+        }
+
+        .dropdown-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 11px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .dropdown-header span {
+            cursor: pointer;
+        }
+        .dropdown-header span:hover {
+            color: #2563eb;
+        }
+
+        .category-title {
+            padding: 8px 16px 4px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .dropdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 24px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #374151;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f3f4f6;
+            color: #000000;
+        }
+
+        .item-value {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        /* Divider line */
+        .divider {
+            height: 1px;
+            background-color: #e5e7eb;
+            margin: 4px 0;
+        }
+
+        /* Mock Data Table Styling */
+        .mock-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .mock-table th, .mock-table td {
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .mock-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        /* AWS Style Backdrop Dimming Overlay */
+        .backdrop-overlay {
+            display: none; /* Controlled by JS */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.4); /* Dimming effect */
+            backdrop-filter: blur(2px); /* Soft fade focus */
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Custom Date Picker Modal Box */
+        .custom-date-modal {
+            background-color: #ffffff;
+            padding: 24px;
+            border-radius: 6px;
+            width: 450px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e5e7eb;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #4b5563;
+        }
+
+        .input-group input {
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-cancel {
+            background-color: #ffffff;
+            border-color: #d1d5db;
+            color: #374151;
+        }
+        .btn-cancel:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn-apply {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .btn-apply:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <h2>Resource Metrics Dashboard</h2>
+
+        <div class="filter-zone">
+            <button class="filter-btn" id="filterBtn">
+                <span>Select Date</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4L6 8L10 4" stroke="#4b5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+                <div class="dropdown-header">
+                    <span>&lt; PREVIOUS</span>
+                    <span>NEXT &gt;</span>
+                </div>
+                
+                <div class="category-title">Recommended</div>
+                <div class="dropdown-item" onclick="selectPreset('Last 7 Days')">
+                    <span>Last 7 days</span> <span class="item-value">Jun 4-10</span>
+                </div>
+                <div class="dropdown-item" onclick="selectPreset('Last 30 Days')">
+                    <span>Last 30 days</span> <span class="item-value">May 12-Jun 11</span>
+                </div>
+                <div class="dropdown-item" onclick="selectPreset('Last 3 Months')">
+                    <span>Last 3 months</span> <span class="item-value">Mar 11-Jun 11</span>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="dropdown-item" id="customTriggerBtn" style="font-weight: 500; color: #2563eb;">
+                    <span>Custom date range</span> <span>&gt;</span>
+                </div>
+            </div>
+        </div>
+
+       
+    </div>
+
+    <div class="backdrop-overlay" id="backdropOverlay">
+        <div class="custom-date-modal">
+            <div class="modal-title">Select Custom Date Range</div>
+            <div class="date-inputs">
+                <div class="input-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" value="2026-06-04">
+                </div>
+                <div class="input-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" value="2026-06-11">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="modalCancelClose">Cancel</button>
+                <button class="btn btn-apply" id="modalApplyClose">Apply Range</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const filterBtn = document.getElementById('filterBtn');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        const customTriggerBtn = document.getElementById('customTriggerBtn');
+        const backdropOverlay = document.getElementById('backdropOverlay');
+        const modalCancelClose = document.getElementById('modalCancelClose');
+        const modalApplyClose = document.getElementById('modalApplyClose');
+
+        // Toggle dropdown display
+        filterBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Close dropdown when clicking anywhere outside
+        document.addEventListener('click', () => {
+            dropdownMenu.style.display = 'none';
+        });
+
+        // Trigger step 3: open modal and display background blur overlay
+        customTriggerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.style.display = 'none'; // Clear out dropdown view
+            backdropOverlay.style.display = 'flex'; // Launch fade-out backdrop layout
+        });
+
+        // Close Modal via Cancel
+        modalCancelClose.addEventListener('click', () => {
+            backdropOverlay.style.display = 'none';
+        });
+
+        // Apply Custom Filter action close
+        modalApplyClose.addEventListener('click', () => {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            if(start && end) {
+                filterBtn.querySelector('span').innerText = `${start} to ${end}`;
+            }
+            backdropOverlay.style.display = 'none';
+        });
+
+        // Preset functional click logic
+        function selectPreset(presetText) {
+            filterBtn.querySelector('span').innerText = presetText;
+            dropdownMenu.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
